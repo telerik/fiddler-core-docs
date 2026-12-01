@@ -1028,10 +1028,15 @@ $(function () {
       this.formList = formList;
 
       function getAbsolutePath(href) {
-          var anchor = document.createElement('a');
-          anchor.href = href;
+          var url;
+          try {
+              url = new URL(href, window.location.href);
+          } catch (e) {
+              console.error('Unable to resolve path', e);
+              return '';
+          }
           // Ignore protocal, remove search and query
-          return anchor.host + anchor.pathname;
+          return url.host + url.pathname;
       }
 
       function isRelativePath(href) {
