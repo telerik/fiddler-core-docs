@@ -287,6 +287,20 @@ $(function () {
           return currentItems.slice(0, depth).concat(items).join('/');
       }
 
+      function getSafeSearchResultHref(currentUrl, relativeUrl, searchQuery) {
+          try {
+              var resultUrl = new URL(relativeUrl, currentUrl);
+              if (resultUrl.protocol !== 'http:' && resultUrl.protocol !== 'https:') {
+                  return null;
+              }
+              resultUrl.searchParams.set('q', searchQuery);
+              return resultUrl.href;
+          } catch (e) {
+              console.error('Unable to resolve search result URL', e);
+              return null;
+          }
+      }
+
       function extractContentBrief(content) {
           var briefOffset = 512;
           var words = query.split(/\s+/g);
@@ -316,12 +330,17 @@ $(function () {
                         curHits.map(function (hit) {
                             var currentUrl = window.location.href;
                             var itemRawHref = relativeUrlToAbsoluteUrl(currentUrl, relHref + hit.href);
-                            var itemHref = relHref + hit.href + "?q=" + query;
+                            var itemHref = getSafeSearchResultHref(currentUrl, relHref + hit.href, query);
                             var itemTitle = hit.title;
                             var itemBrief = extractContentBrief(hit.keywords);
 
                             var itemNode = $('<div>').attr('class', 'sr-item');
-                            var itemTitleNode = $('<div>').attr('class', 'item-title').append($('<a>').attr('href', itemHref).attr("target", "_blank").text(itemTitle));
+                            var itemTitleNode = $('<div>').attr('class', 'item-title');
+                            if (itemHref) {
+                                itemTitleNode.append($('<a>').attr('href', itemHref).attr("target", "_blank").attr("rel", "noopener").text(itemTitle));
+                            } else {
+                                itemTitleNode.text(itemTitle);
+                            }
                             var itemHrefNode = $('<div>').attr('class', 'item-href').text(itemRawHref);
                             var itemBriefNode = $('<div>').attr('class', 'item-brief').text(itemBrief);
                             itemNode.append(itemTitleNode).append(itemHrefNode).append(itemBriefNode);
@@ -898,7 +917,6 @@ $(function () {
               return;
           }
           event.preventDefault();
-          info.anchor.href = 'javascript:';
           setTimeout(function () { return info.anchor.href = '#' + info.anchor.getAttribute('aria-controls'); });
           var tabIds = info.tabIds, group = info.group;
           var originalTop = info.anchor.getBoundingClientRect().top;
@@ -1010,10 +1028,15 @@ $(function () {
       this.formList = formList;
 
       function getAbsolutePath(href) {
-          // Use anchor to normalize href
-          var anchor = $('<a href="' + href + '"></a>')[0];
+          var url;
+          try {
+              url = new URL(href, window.location.href);
+          } catch (e) {
+              console.error('Unable to resolve path', e);
+              return '';
+          }
           // Ignore protocal, remove search and query
-          return anchor.host + anchor.pathname;
+          return url.host + url.pathname;
       }
 
       function isRelativePath(href) {

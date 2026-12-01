@@ -25,13 +25,6 @@
             </div>
          </div>
       </form>
-      <script>
-         var gcsInstance = '001595215763381649090:bhf815yqanw';
-         var gcsKey = 'AIzaSyDWHnF6UKhvS44zCVYggJysw98qCaInqiE';
-         isKbPage =  false ;
-         siteHasKbPortal = '';
-         hasApiReference =  true ;
-      </script>
       <script type="text/javascript" src="/fiddler-core/assets/search-results.js"></script>
    </div>
 </div>
